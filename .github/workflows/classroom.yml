@@ -1,0 +1,144 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: q1 first test
+      id: q1-first-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: q1 first test
+        setup-command: gcc -o runme main.c
+        command: "./runme"
+        input: |-
+          1
+          -3
+          0
+          89
+          88
+          -1
+        expected-output: |-
+          Select a question to run (1/2): Please enter grade:
+          Invalid grade.
+          Please enter grade:
+          Final grade: 2
+          Current average after factor: 2.00
+          Please enter grade:
+          Final grade: 100
+          Current average after factor: 51.00
+          Please enter grade:
+          Final grade: 99
+          Current average after factor: 67.00
+          Please enter grade:
+        comparison-method: exact
+        timeout: 10
+        max-score: 10
+    - name: q1 second test
+      id: q1-second-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: q1 second test
+        setup-command: gcc -o runme main.c
+        command: "./runme"
+        input: |-
+          1
+          -1
+        expected-output: 'Select a question to run (1/2): Please enter grade:'
+        comparison-method: exact
+        timeout: 10
+        max-score: 10
+    - name: q1 third test
+      id: q1-third-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: q1 third test
+        setup-command: gcc -o runme main.c
+        command: "./runme"
+        input: |-
+          1
+          1
+          7
+          10
+          11
+          70
+          80
+          100
+          -1
+        expected-output: |-
+          Select a question to run (1/2): Please enter grade:
+          Final grade: 4
+          Current average after factor: 4.00
+          Please enter grade:
+          Final grade: 11
+          Current average after factor: 7.50
+          Please enter grade:
+          Final grade: 13
+          Current average after factor: 9.33
+          Please enter grade:
+          Final grade: 15
+          Current average after factor: 10.75
+          Please enter grade:
+          Final grade: 79
+          Current average after factor: 24.40
+          Please enter grade:
+          Final grade: 91
+          Current average after factor: 35.50
+          Please enter grade:
+          Final grade: 100
+          Current average after factor: 44.71
+          Please enter grade:
+        comparison-method: exact
+        timeout: 10
+        max-score: 10
+    - name: q2 first test
+      id: q2-first-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: q2 first test
+        setup-command: gcc -o runme main.c
+        command: "./runme"
+        input: |-
+          2
+          1 -13 36 0
+        expected-output: |-
+          Select a question to run (1/2): Enter the polynomial coefficients (a, b, c, d):
+          Solution: x1 = 0, x2 = 4, x3 = 9
+        comparison-method: exact
+        timeout: 10
+        max-score: 10
+    - name: q2 second test
+      id: q2-second-test
+      uses: classroom-resources/autograding-io-grader@v1
+      with:
+        test-name: q2 second test
+        setup-command: gcc -o runme main.c
+        command: "./runme"
+        input: |-
+          2
+          -2 392 -19206 0
+        expected-output: |-
+          Select a question to run (1/2): Enter the polynomial coefficients (a, b, c, d):
+          Solution: x1 = 0, x2 = 97, x3 = 99
+        comparison-method: exact
+        timeout: 10
+        max-score: 10
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        Q1-FIRST-TEST_RESULTS: "${{steps.q1-first-test.outputs.result}}"
+        Q1-SECOND-TEST_RESULTS: "${{steps.q1-second-test.outputs.result}}"
+        Q1-THIRD-TEST_RESULTS: "${{steps.q1-third-test.outputs.result}}"
+        Q2-FIRST-TEST_RESULTS: "${{steps.q2-first-test.outputs.result}}"
+        Q2-SECOND-TEST_RESULTS: "${{steps.q2-second-test.outputs.result}}"
+      with:
+        runners: q1-first-test,q1-second-test,q1-third-test,q2-first-test,q2-second-test
